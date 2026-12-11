@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
-    <div class="headerGroup">
-        <img src="res/disco_logo.png" alt="DISCO logo">
+    <div class="headerDiv">
+        <img src="res/disco_logo.png" alt="DISCO logo" class="discoLogo">
         <h2>the music discovery experience</h2>
     </div>
 
@@ -25,6 +25,12 @@
 
     <div id="rememberLoginPrompt">
         <input type="checkbox" id="rememberLogin">
+        <label for="rememberLogin">remember login?</label>
+    </div>
+
+    <div class="loginDiv">
+        <button class="mainButton">login</button>
+        <a id="createAccountBtn" onclick="window.location.href='html/createAccount.html'">new? create an account</a>
     </div>
 
     <script src="js/script.js" defer></script>

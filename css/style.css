@@ -41,6 +41,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    font-family: Lexend;
 }
 
 body {
@@ -71,9 +72,48 @@ h3 {
 
 p {
     font-family: Lexend;
-    font-size: 14sp;
+    font-size: 12sp;
 }
 
-input {
+
+/* BUTTONS & USER INTERACTIONS */
+
+input[type="text"],input[type="password"] {
     background-color: var(--white-200);
+    box-sizing: border-box;
+    height: 35px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 0;
+}
+
+.mainButton {
+    border: 0;
+    border-radius: 10px;
+    width: 20vw;
+    padding: .5vw 1vw;
+    background-image: linear-gradient(to right, var(--pink-400) 0%, var(--purple-400) 51%, var(--purple-600) 100%);
+    transition: 0.5s;
+    background-size: 200% auto;
+    background-color: var(--pink400); /* backup */
+}
+
+.mainButton:hover {
+    background-position: right center;
+    background-color: var(--purple-500); /* backup */
+}
+
+.discoLogo {
+    width: 25vw;
+    display: block;
+}
+
+.headerDiv {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.userInputPrompt {
+    text-align: left;
 }
