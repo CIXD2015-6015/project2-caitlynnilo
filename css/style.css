@@ -1,2 +1,65 @@
 /* MAIN CSS PAGE FOR ENTIRE WEBSITE */
 
+/* COLOR SYSTEM */
+:root {
+    --black-800: #27222C;
+    --black-900: #1A161D;
+    --blue-200: #7AF4FF;
+    --pink-100: #FFB1CC;
+    --pink-200: #FF91B8;
+    --pink-300: #FF679D;
+    --pink-400: #FF4586;
+    --pink-500: #FF005A;
+    --pink-600: #BF0060;
+    --pink-700: #8C0046;
+    --purple-200: #FF84E1;
+    --purple-300: #F84BCD;
+    --purple-400: #C21B99;
+    --purple-500: #870066;
+    --purple-600: #5D005E;
+    --white-100: #F0E1EB;
+    --white-200: #B5A5B0;
+    --white-300: #685C64;
+    --white-400: #403742;
+}
+
+
+/* FONTS */
+@font-face {
+    font-family: "Lexend";
+    src: url(..\fonts\Lexend-VariableFont_wght.ttf);
+}
+
+@font-face {
+    font-family: "LexendTera";
+    src: url(..\fonts\LexendTera-VariableFont_wght.ttf);
+}
+
+
+/* BASIC BODY STYLE */
+body {
+    background-color: var(--black-900);
+    color: var(--white-100);
+}
+
+
+/* TEXT */
+h1 {
+    font-family: LexendTera;
+    font-size: 32sp;
+}
+
+h2 {
+    font-family: LexendTera;
+    font-size: 24sp;
+}
+
+h3 {
+    font-family: LexendTera;
+    font-size: 20sp;
+}
+
+p {
+    font-family: Lexend;
+    font-size: 14sp;
+}
