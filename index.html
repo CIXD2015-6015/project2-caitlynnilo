@@ -5,11 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DISCO: the music discovery experience</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
-    <img src="res/disco_logo.png" alt="DISCO logo">
+    <div class="headerGroup">
+        <img src="res/disco_logo.png" alt="DISCO logo">
+        <h2>the music discovery experience</h2>
+    </div>
 
-    
+    <div class="userInputPrompt">
+        <h3>username</h3>
+        <input type="text" id="username" required minlength="5" maxlength="10" size="40">
+    </div>
+
+    <div class="userInputPrompt">
+        <h3>password</h3>
+        <input type="password" id="password" required minlength="5" maxlength="10" size="40">
+    </div>
+
+    <div id="rememberLoginPrompt">
+        <input type="checkbox" id="rememberLogin">
+    </div>
+
     <script src="js/script.js" defer></script>
 </body>
 </html>
