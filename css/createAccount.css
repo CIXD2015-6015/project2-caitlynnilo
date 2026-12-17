@@ -1,0 +1,51 @@
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+main {
+    width: min(90vw, 360px);
+    margin-top: 2rem;
+}
+
+.authForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.userInputPrompt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.userInputPrompt input {
+    width: 100%;
+}
+
+.loginDiv {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.mainButton {
+    width: 100%;
+    padding: 0.65rem 1rem;
+}
+
+#authMessage {
+    min-height: 1.5em;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+#signedInView {
+    align-items: center;
+    text-align: center;
+}

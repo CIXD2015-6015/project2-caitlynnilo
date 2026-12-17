@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customize DISCO profile</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customizeProfile.css">
+</head>
+<body>
+    <header class="headerDiv">
+        <p>customize your</p>
+        <img src="../res/disco_logo.png" alt="DISCO logo" class="discoLogo">
+        <h1>profile!</h1>
+    </header>
+
+    <main>
+        <p id="searchMessage" role="status" aria-live="polite"></p>
+
+        <form id="customizeProfileForm">
+            <div class="favoriteField" data-entity="recording">
+                <label for="favoriteSong">favorite song</label>
+                <input id="favoriteSong" type="search" maxlength="100" autocomplete="off"
+                    aria-controls="songResults" aria-autocomplete="list" aria-expanded="false">
+                <ul id="songResults" class="suggestions" role="listbox" hidden></ul>
+            </div>
+
+            <div class="favoriteField" data-entity="artist">
+                <label for="favoriteArtist">favorite artist</label>
+                <input id="favoriteArtist" type="search" maxlength="100" autocomplete="off"
+                    aria-controls="artistResults" aria-autocomplete="list" aria-expanded="false">
+                <ul id="artistResults" class="suggestions" role="listbox" hidden></ul>
+            </div>
+
+            <div class="favoriteField" data-entity="release">
+                <label for="favoriteAlbum">favorite album</label>
+                <input id="favoriteAlbum" type="search" maxlength="100" autocomplete="off"
+                    aria-controls="albumResults" aria-autocomplete="list" aria-expanded="false">
+                <ul id="albumResults" class="suggestions" role="listbox" hidden></ul>
+            </div>
+
+            <button class="mainButton" type="submit">get started →</button>
+        </form>
+
+        <p class="musicBrainzCredit">
+            Music metadata provided by
+            <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a>.
+        </p>
+    </main>
+
+    <script type="module" src="../js/customizeProfile.js"></script>
+</body>
+</html>

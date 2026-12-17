@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISCO profile</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/nav.css">
+    <link rel="stylesheet" href="../css/profile.css">
+</head>
+<body>
+    <div id="siteNav"></div>
+
+    <main class="profileLayout">
+        <section class="profileCard" aria-label="Your profile">
+            <div class="profileIdentity">
+                <p id="profileUsername">@username</p>
+                <div class="profilePhoto">
+                    <img id="profilePhotoPreview" alt="Profile photo" hidden>
+                    <span class="profilePhotoPlaceholder" aria-hidden="true"></span>
+                </div>
+                <label class="photoChange" for="profilePhotoInput">change profile photo</label>
+                <input class="visuallyHidden" id="profilePhotoInput" type="file" accept="image/*">
+            </div>
+
+            <div class="profileFavorites" aria-label="Favorite music">
+                <div class="favoriteItem">
+                    <h2>favorite song</h2>
+                    <p id="favoriteSong"></p>
+                </div>
+                <div class="favoriteItem">
+                    <h2>favorite artist</h2>
+                    <p id="favoriteArtist"></p>
+                </div>
+                <div class="favoriteItem">
+                    <h2>favorite album</h2>
+                    <p id="favoriteAlbum"></p>
+                </div>
+            </div>
+        </section>
+
+        <aside class="discoveriesCard" aria-labelledby="discoveriesHeading">
+            <h2 id="discoveriesHeading">your DISCOveries</h2>
+            <ul class="discoveryList">
+                <li><span class="visuallyHidden">Discovery placeholder</span></li>
+                <li><span class="visuallyHidden">Discovery placeholder</span></li>
+                <li><span class="visuallyHidden">Discovery placeholder</span></li>
+                <li><span class="visuallyHidden">Discovery placeholder</span></li>
+                <li><span class="visuallyHidden">Discovery placeholder</span></li>
+            </ul>
+        </aside>
+    </main>
+
+    <p id="profileMessage" role="status" aria-live="polite"></p>
+
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module" src="../js/profile.js"></script>
+</body>
+</html>

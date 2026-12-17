@@ -13,26 +13,32 @@
         <h2>the music discovery experience</h2>
     </div>
 
-    <div class="userInputPrompt">
-        <h3>username</h3>
-        <input type="text" id="username" required minlength="5" maxlength="10" size="40">
-    </div>
+    <main>
+        <form id="loginForm" class="authForm">
+            <div class="userInputPrompt">
+                <label for="email">email</label>
+                <input type="email" id="email" name="email" autocomplete="email" required>
+            </div>
 
-    <div class="userInputPrompt">
-        <h3>password</h3>
-        <input type="password" id="password" required minlength="5" maxlength="10" size="40">
-    </div>
+            <div class="userInputPrompt">
+                <label for="password">password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
 
-    <div id="rememberLoginPrompt">
-        <input type="checkbox" id="rememberLogin">
-        <label for="rememberLogin">remember login?</label>
-    </div>
+            <div id="rememberLoginPrompt">
+                <input type="checkbox" id="rememberLogin" name="rememberLogin">
+                <label for="rememberLogin">remember login?</label>
+            </div>
 
-    <div class="loginDiv">
-        <button class="mainButton">login</button>
-        <a id="createAccountBtn" onclick="window.location.href='html/createAccount.html'">new? create an account</a>
-    </div>
+            <div class="loginDiv">
+                <button class="mainButton" type="submit">login</button>
+                <a id="createAccountBtn" href="html/createAccount.html">new? create an account</a>
+            </div>
+        </form>
 
-    <script src="js/script.js" defer></script>
+        <p id="authMessage" role="status" aria-live="polite"></p>
+    </main>
+
+    <script type="module" src="js/script.js"></script>
 </body>
 </html>

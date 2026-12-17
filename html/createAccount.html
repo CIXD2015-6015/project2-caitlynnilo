@@ -13,5 +13,38 @@
         <img src="../res/disco_logo.png" alt="DISCO logo" class="discoLogo">
         <h2>account to join the party!</h2>
     </div>
+
+    <main>
+        <form id="createAccountForm" class="authForm">
+            <div class="userInputPrompt">
+                <label for="username">username</label>
+                <input type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="20" required>
+            </div>
+
+            <div class="userInputPrompt">
+                <label for="email">email</label>
+                <input type="email" id="email" name="email" autocomplete="email" required>
+            </div>
+
+            <div class="userInputPrompt">
+                <label for="password">password</label>
+                <input type="password" id="password" name="password" autocomplete="new-password" minlength="6" required>
+            </div>
+
+            <div class="userInputPrompt">
+                <label for="confirmPassword">confirm password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="6" required>
+            </div>
+
+            <div class="loginDiv">
+                <button class="mainButton" type="submit">create account</button>
+                <a href="../index.html">already have an account? log in</a>
+            </div>
+        </form>
+
+        <p id="authMessage" role="status" aria-live="polite"></p>
+    </main>
+
+    <script type="module" src="../js/script.js"></script>
 </body>
 </html>

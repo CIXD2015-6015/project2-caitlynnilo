@@ -78,7 +78,7 @@ p {
 
 /* BUTTONS & USER INTERACTIONS */
 
-input[type="text"],input[type="password"] {
+input[type="text"],input[type="email"],input[type="password"] {
     background-color: var(--white-200);
     box-sizing: border-box;
     height: 35px;
@@ -116,4 +116,22 @@ input[type="text"],input[type="password"] {
 
 .userInputPrompt {
     text-align: left;
+}
+
+button {
+    color: var(--white-100);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--blue-200);
+    outline-offset: 3px;
 }

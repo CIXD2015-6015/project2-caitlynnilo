@@ -1,0 +1,130 @@
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.headerDiv p {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+}
+
+.headerDiv .discoLogo {
+    width: min(42vw, 180px);
+}
+
+.headerDiv h1 {
+    font-family: LexendTera;
+    font-size: 0.8rem;
+    font-weight: normal;
+    letter-spacing: 0.08em;
+}
+
+main {
+    width: min(100%, 195px);
+    margin-top: 1.25rem;
+}
+
+#customizeProfileForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.favoriteField {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.favoriteField label {
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+}
+
+.favoriteField input {
+    width: 100%;
+    height: 1.8rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: #c3b4c3;
+    color: var(--black-900);
+}
+
+.favoriteField input:focus-visible,
+#customizeProfileForm button:focus-visible {
+    outline: 2px solid var(--blue-200);
+    outline-offset: 2px;
+}
+
+.mainButton {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 20px;
+    background-image: linear-gradient(to right, var(--pink-500), var(--purple-500));
+    font-size: 0.75rem;
+}
+
+.suggestions {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 0.15rem);
+    right: 0;
+    left: 0;
+    display: grid;
+    max-height: 12rem;
+    overflow-y: auto;
+    padding: 0.25rem;
+    border: 1px solid var(--white-300);
+    border-radius: 6px;
+    background: var(--black-800);
+    list-style: none;
+}
+
+.suggestions[hidden] {
+    display: none;
+}
+
+.suggestions button {
+    display: grid;
+    width: 100%;
+    gap: 0.15rem;
+    padding: 0.5rem;
+    border: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.suggestions button:hover {
+    background: var(--purple-600);
+}
+
+.suggestions span {
+    color: var(--white-200);
+    font-size: 0.7rem;
+}
+
+#searchMessage {
+    min-height: 1.2em;
+    margin: 0 0 0.65rem;
+    color: var(--white-200);
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.musicBrainzCredit {
+    margin-top: 1rem;
+    color: var(--white-200);
+    font-size: 0.65rem;
+    text-align: center;
+}
+
+.musicBrainzCredit a {
+    color: var(--blue-200);
+}

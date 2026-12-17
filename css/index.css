@@ -28,3 +28,49 @@ a:hover {
     color: var(--white-200);
     transition: 0.5s;
 }
+
+main {
+    width: min(90vw, 360px);
+}
+
+.authForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.authForm > .userInputPrompt {
+    margin: 0.5vw 1vw;
+}
+
+.userInputPrompt {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 0.4rem;
+}
+
+.userInputPrompt input {
+    width: 100%;
+}
+
+#rememberLoginPrompt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.loginDiv {
+    gap: 0.5rem;
+}
+
+.mainButton {
+    width: 100%;
+    padding: 0.65rem 1rem;
+}
+
+#authMessage {
+    min-height: 1.5em;
+    margin-top: 1rem;
+    text-align: center;
+}
