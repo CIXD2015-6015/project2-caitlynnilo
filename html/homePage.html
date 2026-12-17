@@ -6,9 +6,41 @@
     <title>DISCO</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/nav.css">
+    <link rel="stylesheet" href="../css/homePage.css">
 </head>
 <body>
     <div id="siteNav"></div>
+    <main class="homeContent">
+        <p class="homePrompt">click to DISCOver...</p>
+        <div class="discoveryOptions">
+            <a class="discoveryCard" href="discoveryPage.html" aria-label="Discover new songs">
+                <span class="discoveryCardLabel">new songs</span>
+                <svg class="discoveryIcon songIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                    <ellipse class="noteHead" cx="38" cy="78" rx="13" ry="8" transform="rotate(-25 38 78)"/>
+                    <path class="noteStem" d="M50 75V22"/>
+                    <path class="noteFlag" d="M50 22c18 3 27 13 25 25-1 7-6 13-13 17 5-10 3-21-3-28-3-4-6-6-9-7z"/>
+                </svg>
+            </a>
+
+            <a class="discoveryCard" href="discoveryPage.html" aria-label="Discover new artists">
+                <span class="discoveryCardLabel">new artists</span>
+                <svg class="discoveryIcon artistIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                    <circle cx="54" cy="24" r="18"/>
+                    <path d="m42 40-15 49 20 5 15-50"/>
+                    <path class="microphoneBand" d="M40 39c7 5 18 7 27 3"/>
+                </svg>
+            </a>
+
+            <a class="discoveryCard" href="discoveryPage.html" aria-label="Discover new albums">
+                <span class="discoveryCardLabel">new albums</span>
+                <svg class="discoveryIcon albumIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                    <circle cx="50" cy="50" r="40"/>
+                    <circle class="recordLabel" cx="50" cy="50" r="10"/>
+                    <circle class="recordHole" cx="50" cy="50" r="3"/>
+                </svg>
+            </a>
+        </div>
+    </main>
     <script type="module" src="../js/nav.js"></script>
 </body>
 </html>

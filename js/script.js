@@ -1,4 +1,5 @@
 import { auth } from "./firebase.js";
+import { saveRememberLoginPreference } from "./authPreferences.js";
 import {
     favoriteMusicStorageKey,
     hasCompleteFavoriteMusic
@@ -57,17 +58,21 @@ function shouldOpenHomePage() {
     }
 }
 
+function redirectToAuthenticatedPage() {
+    const destination = shouldOpenHomePage()
+        ? "../html/homePage.html"
+        : "../html/customizeProfile.html";
+    window.location.replace(new URL(destination, import.meta.url).href);
+}
+
 onAuthStateChanged(auth, (user) => {
-    if (user && authForm) {
-        const destination = shouldOpenHomePage()
-            ? "../html/homePage.html"
-            : "../html/customizeProfile.html";
-        window.location.replace(new URL(destination, import.meta.url).href);
+    if (user && createAccountForm) {
+        redirectToAuthenticatedPage();
         return;
     }
 
     if (authForm) {
-        authForm.hidden = Boolean(user);
+        authForm.hidden = false;
     }
     if (signedInView) {
         signedInView.hidden = !user;
@@ -89,10 +94,16 @@ if (loginForm) {
         authMessage.textContent = "Signing in...";
 
         try {
-            const persistence = rememberLogin.checked ? browserLocalPersistence : browserSessionPersistence;
+            const shouldRememberLogin = rememberLogin.checked;
+            const persistence = shouldRememberLogin ? browserLocalPersistence : browserSessionPersistence;
             await setPersistence(auth, persistence);
+            if (!saveRememberLoginPreference(shouldRememberLogin)) {
+                authMessage.textContent = "Your remember login choice could not be saved. Check browser storage and try again.";
+                return;
+            }
             await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
             authMessage.textContent = "You are signed in.";
+            redirectToAuthenticatedPage();
         } catch (error) {
             showError(error, action);
         } finally {
@@ -117,7 +128,11 @@ if (createAccountForm) {
         authMessage.textContent = "Creating your account...";
 
         try {
-            await setPersistence(auth, browserLocalPersistence);
+            await setPersistence(auth, browserSessionPersistence);
+            if (!saveRememberLoginPreference(false)) {
+                authMessage.textContent = "Your remember login choice could not be saved. Check browser storage and try again.";
+                return;
+            }
             const credential = await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
             await updateProfile(credential.user, { displayName: username.value.trim() });
             authMessage.textContent = "Your account has been created.";
@@ -136,7 +151,9 @@ if (signOutButton) {
 
         try {
             await signOut(auth);
-            authMessage.textContent = "You have been signed out.";
+            authMessage.textContent = saveRememberLoginPreference(false)
+                ? "You have been signed out."
+                : "You have been signed out, but your remember login preference could not be cleared.";
         } catch (error) {
             showError(error, "sign out");
         } finally {

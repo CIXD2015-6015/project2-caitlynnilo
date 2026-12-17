@@ -1,0 +1,113 @@
+#siteNav {
+    display: flex;
+}
+
+.homeContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin: 1.1rem auto 0;
+}
+
+.homePrompt {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+}
+
+.discoveryOptions {
+    --card-gap: clamp(0.65rem, 4vw, 1.25rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--card-gap);
+    width: min(92vw, 840px);
+    width: min(92vw, 840px, calc(110svh + var(--card-gap) + var(--card-gap)));
+}
+
+.discoveryCard {
+    display: flex;
+    aspect-ratio: 0.6;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0.8rem 0.35rem 0.45rem;
+    border-radius: 9px;
+    background: linear-gradient(110deg, var(--pink-300), var(--pink-200));
+    color: var(--black-900);
+    text-align: center;
+    text-decoration: none;
+    transition: filter 150ms ease, transform 150ms ease;
+}
+
+.discoveryCard:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.discoveryCardLabel {
+    max-width: 100%;
+    font-size: clamp(0.85rem, 5vw, 1.4rem);
+    line-height: 1.18;
+}
+
+.discoveryIcon {
+    display: block;
+    width: 78%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    margin-top: 0.35rem;
+    overflow: visible;
+}
+
+.songIcon .noteHead,
+.songIcon .noteFlag {
+    fill: var(--black-900);
+}
+
+.songIcon .noteStem {
+    fill: none;
+    stroke: var(--black-900);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 5;
+}
+
+.artistIcon circle,
+.artistIcon path:not(.microphoneBand) {
+    fill: var(--black-900);
+}
+
+.artistIcon .microphoneBand {
+    fill: none;
+    stroke: var(--pink-200);
+    stroke-linecap: round;
+    stroke-width: 1.5;
+}
+
+.albumIcon > circle:first-child {
+    fill: var(--black-900);
+}
+
+.albumIcon .recordLabel {
+    fill: var(--pink-200);
+}
+
+.albumIcon .recordHole {
+    fill: var(--black-900);
+}
+
+@media (max-width: 360px) {
+    .discoveryOptions {
+        --card-gap: 0.55rem;
+    }
+
+    .discoveryCard {
+        padding-inline: 0.2rem;
+    }
+
+    .discoveryCardLabel {
+        font-size: clamp(0.78rem, 5.2vw, 1.1rem);
+    }
+}

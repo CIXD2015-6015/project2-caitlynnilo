@@ -1,76 +1,162 @@
-/* CSS FOR INDEX / HOME PAGE */
+.splashPage {
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+    overflow: hidden;
+    background: var(--black-900);
+    isolation: isolate;
+}
 
-body {
+.ambientBackground {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.splashOrb {
+    position: absolute;
+    width: clamp(150px, 42vw, 260px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0.75;
+    filter: blur(30px);
+    transform: translate3d(
+        calc(-50% + var(--pointer-x, 0px)),
+        calc(-50% + var(--pointer-y, 0px)),
+        0
+    );
+    transition: transform 750ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
+}
+
+.splashOrb--rose {
+    top: 0;
+    left: 3%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--pink-600) 55%, transparent),
+        color-mix(in srgb, var(--pink-600) 20%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashOrb--cyan {
+    top: -3%;
+    left: 19%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--blue-200) 42%, transparent),
+        color-mix(in srgb, var(--blue-200) 16%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashOrb--violet {
+    top: 18%;
+    left: 73%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--purple-600) 70%, transparent),
+        color-mix(in srgb, var(--purple-600) 25%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashOrb--red {
+    top: 55%;
+    left: 98%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--pink-500) 52%, transparent),
+        color-mix(in srgb, var(--pink-600) 18%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashOrb--magenta {
+    top: 71%;
+    left: 7%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--pink-600) 55%, transparent),
+        color-mix(in srgb, var(--purple-600) 20%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashOrb--cyanLower {
+    top: 73%;
+    left: 83%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--blue-200) 50%, transparent),
+        color-mix(in srgb, var(--blue-200) 18%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashOrb--violetLower {
+    top: 106%;
+    left: 43%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--purple-600) 65%, transparent),
+        color-mix(in srgb, var(--purple-600) 20%, transparent) 48%,
+        transparent 72%
+    );
+}
+
+.splashContent {
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    width: 100%;
+    width: min(92vw, 420px);
+    transform: translateY(4px);
 }
 
-div {
-    margin: 1vw;
+.splashLogo {
+    display: block;
+    width: min(72vw, 340px);
+    height: auto;
 }
 
-.loginDiv {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-a {
-    font-size: 14px;
-    text-decoration: underline;
-    margin-top: .5vw;
-}
-
-a:hover {
-    color: var(--white-200);
-    transition: 0.5s;
-}
-
-main {
-    width: min(90vw, 360px);
-}
-
-.authForm {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.authForm > .userInputPrompt {
-    margin: 0.5vw 1vw;
-}
-
-.userInputPrompt {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    gap: 0.4rem;
-}
-
-.userInputPrompt input {
-    width: 100%;
-}
-
-#rememberLoginPrompt {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.loginDiv {
-    gap: 0.5rem;
-}
-
-.mainButton {
-    width: 100%;
-    padding: 0.65rem 1rem;
-}
-
-#authMessage {
-    min-height: 1.5em;
-    margin-top: 1rem;
+.splashTagline {
+    margin-top: -0.05rem;
+    color: var(--white-100);
+    font-family: LexendTera;
+    font-size: clamp(0.65rem, 2vw, 0.85rem);
+    letter-spacing: 0.12em;
     text-align: center;
+}
+
+.splashLogin {
+    display: grid;
+    width: min(58vw, 280px);
+    min-height: 34px;
+    place-items: center;
+    margin-top: 1rem;
+    border-radius: 999px;
+    background: linear-gradient(100deg, var(--pink-500), var(--pink-600));
+    color: var(--white-100);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: filter 150ms ease, transform 150ms ease;
+}
+
+.splashLogin:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .splashOrb,
+    .splashLogin {
+        transition: none;
+    }
 }

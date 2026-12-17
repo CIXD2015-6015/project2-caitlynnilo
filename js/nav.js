@@ -1,3 +1,5 @@
+import { isRememberLoginSelected } from "./authPreferences.js";
+
 const navContainer = document.querySelector("#siteNav");
 
 async function loadNavigation() {
@@ -15,6 +17,30 @@ async function loadNavigation() {
         }
 
         navContainer.replaceChildren(navigation);
+        const logoLink = navContainer.querySelector(".siteNavLogo");
+        logoLink.addEventListener("click", async (event) => {
+            if (isRememberLoginSelected()) {
+                return;
+            }
+
+            event.preventDefault();
+            try {
+                const [{ auth }, { signOut }] = await Promise.all([
+                    import("./firebase.js"),
+                    import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js")
+                ]);
+                await auth.authStateReady();
+                if (auth.currentUser) {
+                    await signOut(auth);
+                }
+
+                window.location.assign(logoLink.href);
+            } catch (error) {
+                console.error("Unable to sign out before returning to the DISCO home page.", error);
+                window.alert("Unable to sign out. Please try again.");
+            }
+        });
+
         const currentPage = window.location.pathname.split("/").pop();
         for (const link of navContainer.querySelectorAll("a[href]")) {
             const linkPage = new URL(link.getAttribute("href"), navUrl).pathname.split("/").pop();

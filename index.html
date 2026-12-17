@@ -3,42 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1A161D">
     <title>DISCO: the music discovery experience</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/index.css">
 </head>
-<body>
-    <div class="headerDiv">
-        <img src="res/disco_logo.png" alt="DISCO logo" class="discoLogo">
-        <h2>the music discovery experience</h2>
+<body class="splashPage">
+    <div class="ambientBackground" aria-hidden="true">
+        <span class="splashOrb splashOrb--rose" data-depth="0.8"></span>
+        <span class="splashOrb splashOrb--cyan" data-depth="0.45"></span>
+        <span class="splashOrb splashOrb--violet" data-depth="0.65"></span>
+        <span class="splashOrb splashOrb--red" data-depth="0.9"></span>
+        <span class="splashOrb splashOrb--magenta" data-depth="0.55"></span>
+        <span class="splashOrb splashOrb--cyanLower" data-depth="1"></span>
+        <span class="splashOrb splashOrb--violetLower" data-depth="0.7"></span>
     </div>
 
-    <main>
-        <form id="loginForm" class="authForm">
-            <div class="userInputPrompt">
-                <label for="email">email</label>
-                <input type="email" id="email" name="email" autocomplete="email" required>
-            </div>
-
-            <div class="userInputPrompt">
-                <label for="password">password</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
-            </div>
-
-            <div id="rememberLoginPrompt">
-                <input type="checkbox" id="rememberLogin" name="rememberLogin">
-                <label for="rememberLogin">remember login?</label>
-            </div>
-
-            <div class="loginDiv">
-                <button class="mainButton" type="submit">login</button>
-                <a id="createAccountBtn" href="html/createAccount.html">new? create an account</a>
-            </div>
-        </form>
-
-        <p id="authMessage" role="status" aria-live="polite"></p>
+    <main class="splashContent">
+        <img class="splashLogo" src="res/disco_logo.png" alt="DISCO">
+        <p class="splashTagline">the music discovery experience</p>
+        <a class="splashLogin" href="html/login.html">Login →</a>
     </main>
 
-    <script type="module" src="js/script.js"></script>
+    <script type="module" src="js/index.js"></script>
 </body>
 </html>
