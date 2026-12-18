@@ -206,16 +206,23 @@ async function handleYouTubeSearch(request, url, response) {
         const data = await youtubeResponse.json();
         if (!youtubeResponse.ok) {
             const reason = data.error?.errors?.[0]?.reason || data.error?.status || "unknown";
+            const normalizedReason = String(reason).toLowerCase();
             console.error(`YouTube API returned HTTP ${youtubeResponse.status} (${reason}).`);
 
-            const errorMessage = reason === "quotaExceeded" || reason === "dailyLimitExceeded"
+            const errorMessage = normalizedReason === "quotaexceeded" || normalizedReason === "dailylimitexceeded"
                 ? "YouTube's daily search quota has been reached. Try again tomorrow."
-                : reason === "keyInvalid" || reason === "invalid"
+                : ["keyinvalid", "apikeyinvalid", "invalidkey", "invalid"].includes(normalizedReason)
                     ? "YouTube rejected the server API key. Check YOUTUBE_API_KEY and its restrictions."
-                    : reason === "accessNotConfigured"
+                    : ["accessnotconfigured", "servicedisabled", "serviceusagedisabled"].includes(normalizedReason)
                         ? "Enable YouTube Data API v3 for the Google Cloud project used by this key."
-                        : "YouTube could not find a preview right now. Check the server logs and try again.";
-            sendJson(response, 502, { error: errorMessage }, corsHeaders);
+                        : ["forbidden", "iprefererblocked", "refererblocked"].includes(normalizedReason)
+                            ? "Google blocked the backend request. Enable YouTube Data API v3 and check the key's API and application restrictions."
+                            : `YouTube API returned HTTP ${youtubeResponse.status} (${reason}). Check the backend logs and Google Cloud key configuration.`;
+            sendJson(response, 502, {
+                error: errorMessage,
+                reason,
+                upstreamStatus: youtubeResponse.status
+            }, corsHeaders);
             return;
         }
 

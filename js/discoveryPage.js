@@ -103,7 +103,10 @@ async function findYouTubeVideo(song) {
     const response = await fetch(`${getApiOrigin()}/api/youtube/search?${params}`);
     const data = await response.json();
     if (!response.ok) {
-        throw new Error(data.error || `YouTube search failed (${response.status}).`);
+        const diagnostic = data.reason
+            ? ` (YouTube error: ${data.reason}, HTTP ${data.upstreamStatus || response.status})`
+            : "";
+        throw new Error(`${data.error || `YouTube search failed (${response.status}).`}${diagnostic}`);
     }
     return findMatchingYouTubeVideo(data.videos, song);
 }
