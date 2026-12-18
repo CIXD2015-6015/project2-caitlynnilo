@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: disco-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: ALLOWED_BROWSER_ORIGINS
+        value: https://cixd2015-6015.github.io

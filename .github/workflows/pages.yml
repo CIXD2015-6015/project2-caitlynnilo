@@ -1,0 +1,50 @@
+name: Deploy DISCO to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure API origin
+        env:
+          DISCO_API_ORIGIN: ${{ vars.DISCO_API_ORIGIN }}
+        run: |
+          node -e 'const fs = require("node:fs"); const value = process.env.DISCO_API_ORIGIN?.trim(); if (!value) throw new Error("Set the DISCO_API_ORIGIN repository variable to the HTTPS origin of the deployed Node backend."); const url = new URL(value); if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash) throw new Error("DISCO_API_ORIGIN must be an HTTPS origin without a path, query, or fragment."); fs.writeFileSync("js/deploymentConfig.js", `export const deployedApiOrigin = ${JSON.stringify(url.origin)};\n`);'
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: |
+            ./index.html
+            ./css
+            ./fonts
+            ./html
+            ./js
+            ./res
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

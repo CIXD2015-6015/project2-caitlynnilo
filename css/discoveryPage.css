@@ -1,0 +1,254 @@
+.discoveryPage {
+    display: flex;
+    width: min(94vw, 760px);
+    flex-direction: column;
+    align-items: center;
+    margin: 1.7rem auto;
+}
+
+.roundProgress {
+    display: grid;
+    width: min(46vw, 372px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 1.7rem;
+}
+
+.progressSegment {
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--white-100);
+}
+
+.progressSegment.isComplete,
+.progressSegment.isCurrent {
+    background: var(--pink-300);
+}
+
+.discoveryStatus {
+    min-height: 1.4em;
+    margin: 0 0 0.8rem;
+    color: var(--white-200);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.songChoices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.1rem, 7vw, 3.5rem);
+}
+
+.songChoice {
+    display: flex;
+    min-width: 0;
+    aspect-ratio: 0.72;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(0.7rem, 3.5vw, 1.65rem);
+    border-radius: clamp(20px, 5vw, 32px);
+    background: linear-gradient(110deg, var(--purple-200), var(--pink-200));
+    color: var(--black-900);
+    text-align: center;
+}
+
+.videoPreview {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #d7d7d7;
+    color: var(--black-800);
+    font-size: clamp(0.6rem, 2.2vw, 0.85rem);
+}
+
+.videoPreview iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.songTitle {
+    max-width: 100%;
+    margin-top: 0.7rem;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.85rem, 3.4vw, 1.25rem);
+    line-height: 1.2;
+}
+
+.songArtist {
+    max-width: 100%;
+    margin-top: 0.3rem;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.65rem, 2.5vw, 0.9rem);
+}
+
+.songDetails {
+    margin-top: 0.4rem;
+    color: var(--black-800);
+    font-size: clamp(0.55rem, 2vw, 0.72rem);
+}
+
+.chooseSong {
+    width: 100%;
+    margin-top: auto;
+    padding: 0.5rem 0.65rem;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--pink-500);
+    color: var(--white-100);
+    font-size: clamp(0.65rem, 2.4vw, 0.8rem);
+    cursor: pointer;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.chooseSong:not(:disabled):hover,
+.chooseSong:not(:disabled):focus-visible {
+    border-color: var(--blue-200);
+    transform: translateY(-2px);
+}
+
+.chooseSong:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.thisOrThat {
+    margin: 1.2rem 0 0.75rem;
+    font-size: clamp(1.3rem, 6vw, 2rem);
+    font-weight: normal;
+    letter-spacing: 0.15em;
+    text-align: center;
+}
+
+.refreshRound {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--white-300);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--white-100);
+    font-size: clamp(0.65rem, 2.4vw, 0.8rem);
+}
+
+.refreshRound:hover:not(:disabled) {
+    border-color: var(--pink-300);
+    color: var(--pink-100);
+}
+
+.refreshRound:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+.recommendationView {
+    width: min(100%, 560px);
+    text-align: center;
+}
+
+.recommendationView[hidden] {
+    display: none;
+}
+
+.recommendationView h1 {
+    font-size: clamp(1.3rem, 5vw, 2rem);
+}
+
+.tasteSummary {
+    margin: 0.6rem 0 1rem;
+    color: var(--white-200);
+    font-size: 0.8rem;
+}
+
+.recommendationCard {
+    padding: 1rem;
+    border-radius: 16px;
+    background: var(--black-800);
+    text-align: left;
+}
+
+.recommendationCard h2 {
+    font-size: 1.15rem;
+}
+
+.recommendationCard p {
+    margin-top: 0.35rem;
+    color: var(--white-200);
+    font-size: 0.8rem;
+}
+
+.recommendationCard a {
+    display: inline-block;
+    margin-top: 0.8rem;
+    color: var(--blue-200);
+    font-size: 0.75rem;
+}
+
+.savePrompt {
+    margin: 1rem 0;
+}
+
+.recommendationActions {
+    display: flex;
+    justify-content: center;
+    gap: 0.7rem;
+}
+
+.recommendationButton {
+    display: inline-flex;
+    min-height: 2.4rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--pink-500);
+    color: var(--white-100);
+    font-size: 0.75rem;
+    text-decoration: none;
+}
+
+.recommendationButton[hidden] {
+    display: none;
+}
+
+.secondaryButton {
+    background: var(--black-800);
+}
+
+@media (max-width: 520px) {
+    .discoveryPage {
+        margin-top: 1rem;
+    }
+
+    .roundProgress {
+        width: min(70vw, 372px);
+        margin-bottom: 1rem;
+    }
+
+    .songChoices {
+        gap: 0.7rem;
+    }
+
+    .songChoice {
+        padding: 0.55rem;
+    }
+
+    .videoPreview {
+        border-radius: 8px;
+    }
+
+    .thisOrThat {
+        margin-top: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chooseSong {
+        transition: none;
+    }
+}

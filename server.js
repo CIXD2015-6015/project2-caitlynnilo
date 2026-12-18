@@ -4,6 +4,7 @@ const path = require("node:path");
 
 const rootDirectory = __dirname;
 const port = Number(process.env.PORT) || 3000;
+const youtubeApiKey = process.env.YOUTUBE_API_KEY;
 const musicBrainzUserAgent = "DISCO/1.0 (https://github.com/CIXD2015-6015/project2-caitlynnilo)";
 const staticDirectories = ["css", "fonts", "html", "js", "res"]
     .map((directory) => path.join(rootDirectory, directory));
@@ -15,9 +16,14 @@ const contentTypes = {
     ".ttf": "font/ttf"
 };
 const supportedMusicTypes = new Set(["artist", "recording", "release"]);
+const configuredBrowserOrigins = (process.env.ALLOWED_BROWSER_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 const allowedBrowserOrigins = new Set([
     "http://localhost:5500",
-    "http://127.0.0.1:5500"
+    "http://127.0.0.1:5500",
+    ...configuredBrowserOrigins
 ]);
 
 let nextMusicBrainzRequestAt = 0;
@@ -109,6 +115,8 @@ function fetchMusicBrainz(url) {
 async function handleMusicBrainzRequest(request, url, response) {
     const [, entityType] = url.pathname.match(/^\/api\/musicbrainz\/([^/]+)$/) || [];
     const query = url.searchParams.get("query")?.trim();
+    const limit = Number(url.searchParams.get("limit") || 10);
+    const offset = Number(url.searchParams.get("offset") || 0);
     const corsHeaders = getCorsHeaders(request);
 
     if (!supportedMusicTypes.has(entityType)) {
@@ -119,11 +127,17 @@ async function handleMusicBrainzRequest(request, url, response) {
         sendJson(response, 400, { error: "Search text must be between 1 and 100 characters." }, corsHeaders);
         return;
     }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100
+        || !Number.isInteger(offset) || offset < 0 || offset > 10000) {
+        sendJson(response, 400, { error: "MusicBrainz paging options are invalid." }, corsHeaders);
+        return;
+    }
 
     const musicBrainzUrl = new URL(`https://musicbrainz.org/ws/2/${entityType}`);
     musicBrainzUrl.search = new URLSearchParams({
         query,
-        limit: "10",
+        limit: String(limit),
+        offset: String(offset),
         fmt: "json"
     }).toString();
 
@@ -143,7 +157,7 @@ async function handleMusicBrainzRequest(request, url, response) {
                 ? "MusicBrainz is rate-limiting this server. Please wait a moment before searching again."
                 : rateLimitZone === "global"
                     ? "MusicBrainz is temporarily busy. Please try again shortly."
-                    : "MusicBrainz could not complete the search. Please try again shortly.";
+                    : `MusicBrainz search failed with HTTP ${musicBrainzResponse.status}. Please try again shortly.`;
             const headers = retryAfter ? { "Retry-After": retryAfter } : {};
             sendJson(response, musicBrainzResponse.status, { error: errorMessage }, {
                 ...corsHeaders,
@@ -163,9 +177,65 @@ async function handleMusicBrainzRequest(request, url, response) {
     }
 }
 
+async function handleYouTubeSearch(request, url, response) {
+    const query = url.searchParams.get("query")?.trim();
+    const corsHeaders = getCorsHeaders(request);
+    if (!query || query.length > 200) {
+        sendJson(response, 400, { error: "YouTube search text must be between 1 and 200 characters." }, corsHeaders);
+        return;
+    }
+    if (!youtubeApiKey) {
+        sendJson(response, 503, {
+            error: "YouTube previews are not configured. Set YOUTUBE_API_KEY and restart the Node server."
+        }, corsHeaders);
+        return;
+    }
+
+    const youtubeUrl = new URL("https://www.googleapis.com/youtube/v3/search");
+    youtubeUrl.search = new URLSearchParams({
+        part: "snippet",
+        type: "video",
+        videoEmbeddable: "true",
+        maxResults: "5",
+        q: query,
+        key: youtubeApiKey
+    }).toString();
+
+    try {
+        const youtubeResponse = await fetch(youtubeUrl);
+        const data = await youtubeResponse.json();
+        if (!youtubeResponse.ok) {
+            const reason = data.error?.errors?.[0]?.reason || data.error?.status || "unknown";
+            console.error(`YouTube API returned HTTP ${youtubeResponse.status} (${reason}).`);
+
+            const errorMessage = reason === "quotaExceeded" || reason === "dailyLimitExceeded"
+                ? "YouTube's daily search quota has been reached. Try again tomorrow."
+                : reason === "keyInvalid" || reason === "invalid"
+                    ? "YouTube rejected the server API key. Check YOUTUBE_API_KEY and its restrictions."
+                    : reason === "accessNotConfigured"
+                        ? "Enable YouTube Data API v3 for the Google Cloud project used by this key."
+                        : "YouTube could not find a preview right now. Check the server logs and try again.";
+            sendJson(response, 502, { error: errorMessage }, corsHeaders);
+            return;
+        }
+
+        const videos = (Array.isArray(data.items) ? data.items : [])
+            .filter((item) => /^[A-Za-z0-9_-]{11}$/.test(item.id?.videoId || ""))
+            .map((item) => ({
+                videoId: item.id.videoId,
+                title: item.snippet?.title || "",
+                channelTitle: item.snippet?.channelTitle || ""
+            }));
+        sendJson(response, 200, { videos }, corsHeaders);
+    } catch (error) {
+        console.error("YouTube search request failed.", error);
+        sendJson(response, 502, { error: "Unable to reach YouTube. Please try again." }, corsHeaders);
+    }
+}
+
 const server = http.createServer((request, response) => {
     const requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
-    if (request.method === "OPTIONS" && requestUrl.pathname.startsWith("/api/musicbrainz/")) {
+    if (request.method === "OPTIONS" && requestUrl.pathname.startsWith("/api/")) {
         response.writeHead(204, {
             ...getCorsHeaders(request),
             "Access-Control-Allow-Methods": "GET, OPTIONS",
@@ -176,6 +246,11 @@ const server = http.createServer((request, response) => {
 
     if (request.method !== "GET") {
         response.writeHead(405, { Allow: "GET" }).end("Method not allowed.");
+        return;
+    }
+
+    if (requestUrl.pathname === "/api/youtube/search") {
+        handleYouTubeSearch(request, requestUrl, response);
         return;
     }
 

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISCO discovery</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/nav.css">
+    <link rel="stylesheet" href="../css/discoveryPage.css">
+</head>
+<body>
+    <div id="siteNav"></div>
+    <main class="discoveryPage">
+        <div class="roundProgress" id="roundProgress" role="progressbar"
+            aria-label="Discovery rounds completed" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+            <span class="progressSegment isCurrent"></span>
+            <span class="progressSegment"></span>
+            <span class="progressSegment"></span>
+            <span class="progressSegment"></span>
+            <span class="progressSegment"></span>
+        </div>
+
+        <p id="discoveryStatus" class="discoveryStatus" role="status" aria-live="polite">
+            Finding two songs for you...
+        </p>
+
+        <section id="roundView" class="roundView" aria-label="Choose a song">
+            <div class="songChoices">
+                <article class="songChoice">
+                    <div class="videoPreview" role="group" aria-label="YouTube song preview">
+                        <span>Loading YouTube preview...</span>
+                    </div>
+                    <h2 class="songTitle">Loading song...</h2>
+                    <p class="songArtist"></p>
+                    <p class="songDetails"></p>
+                    <button class="chooseSong" type="button" data-choice="0" disabled>choose this song</button>
+                </article>
+                <article class="songChoice">
+                    <div class="videoPreview" role="group" aria-label="YouTube song preview">
+                        <span>Loading YouTube preview...</span>
+                    </div>
+                    <h2 class="songTitle">Loading song...</h2>
+                    <p class="songArtist"></p>
+                    <p class="songDetails"></p>
+                    <button class="chooseSong" type="button" data-choice="1" disabled>choose this song</button>
+                </article>
+            </div>
+
+            <h1 class="thisOrThat">this or that?</h1>
+            <button id="refreshRound" class="refreshRound" type="button" disabled>
+                neither — show me two different songs
+            </button>
+        </section>
+
+        <section id="recommendationView" class="recommendationView" aria-labelledby="recommendationHeading" hidden>
+            <h1 id="recommendationHeading">your next DISCOvery</h1>
+            <p id="tasteSummary" class="tasteSummary"></p>
+            <article id="recommendationCard" class="recommendationCard"></article>
+            <p id="savePrompt" class="savePrompt"></p>
+            <div class="recommendationActions">
+                <button id="saveDiscovery" class="recommendationButton" type="button" hidden>save to my profile</button>
+                <button id="retryRecommendation" class="recommendationButton secondaryButton" type="button" hidden>
+                    try recommendation again
+                </button>
+                <a class="recommendationButton secondaryButton" href="homePage.html">not now</a>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module" src="../js/discoveryPage.js"></script>
+</body>
+</html>

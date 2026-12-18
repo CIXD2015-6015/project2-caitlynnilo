@@ -145,9 +145,46 @@
 }
 
 .discoveryList li {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
     min-height: 24px;
+    padding: 0.35rem 2rem 0.35rem 0.55rem;
     border-radius: 9px;
     background: var(--purple-200);
+    color: var(--black-900);
+    font-size: 0.62rem;
+}
+
+.discoveryList li span {
+    color: var(--black-800);
+}
+
+.discoveryList li a {
+    position: absolute;
+    inset: 0;
+}
+
+.removeDiscoveryButton {
+    position: absolute;
+    z-index: 1;
+    top: 0.2rem;
+    right: 0.2rem;
+    display: grid;
+    width: 1.35rem;
+    height: 1.35rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--pink-100);
+    color: var(--black-900);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.removeDiscoveryButton:hover {
+    background: var(--pink-300);
 }
 
 #profileMessage {

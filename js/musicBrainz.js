@@ -1,16 +1,10 @@
+import { getApiOrigin } from "./api.js";
+
 const supportedMusicTypes = new Set(["artist", "recording", "release"]);
 const minimumRequestInterval = 1100;
 
 let nextRequestAt = 0;
 let requestQueue = Promise.resolve();
-
-function getApiOrigin() {
-    const isLiveServer = window.location.port === "5500"
-        && ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    return isLiveServer
-        ? `${window.location.protocol}//${window.location.hostname}:3000`
-        : window.location.origin;
-}
 
 function fetchMusicBrainz(url) {
     const request = requestQueue.then(async () => {
@@ -26,13 +20,21 @@ function fetchMusicBrainz(url) {
     return request;
 }
 
-export async function searchMusic(type, query) {
+export async function searchMusic(type, query, { limit = 10, offset = 0 } = {}) {
     const searchText = query.trim();
     if (!supportedMusicTypes.has(type) || searchText.length < 2) {
         throw new Error("Choose a supported music type and enter at least two characters.");
     }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100
+        || !Number.isInteger(offset) || offset < 0 || offset > 10000) {
+        throw new Error("Music search paging options are invalid.");
+    }
 
-    const params = new URLSearchParams({ query: searchText });
+    const params = new URLSearchParams({
+        query: searchText,
+        limit: String(limit),
+        offset: String(offset)
+    });
     const url = new URL(`/api/musicbrainz/${type}?${params}`, getApiOrigin());
     const response = await fetchMusicBrainz(url);
     const data = await response.json();
