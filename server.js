@@ -28,6 +28,8 @@ const allowedBrowserOrigins = new Set([
 
 let nextMusicBrainzRequestAt = 0;
 let musicBrainzRequestQueue = Promise.resolve();
+let nextYouTubeRequestAt = 0;
+let youtubeRequestQueue = Promise.resolve();
 
 function sendJson(response, statusCode, data, headers = {}) {
     response.writeHead(statusCode, {
@@ -109,6 +111,39 @@ function fetchMusicBrainz(url) {
     });
 
     musicBrainzRequestQueue = request.then(() => undefined, () => undefined);
+    return request;
+}
+
+function fetchYouTube(url) {
+    const request = youtubeRequestQueue.then(async () => {
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+            const delay = Math.max(0, nextYouTubeRequestAt - Date.now());
+            if (delay > 0) {
+                await new Promise((resolve) => setTimeout(resolve, delay));
+            }
+            nextYouTubeRequestAt = Date.now() + 1100;
+
+            const response = await fetch(url);
+            const data = await response.json();
+            const reason = data.error?.errors?.[0]?.reason || data.error?.status || "";
+            const isRateLimited = ["ratelimitexceeded", "userratelimitexceeded"]
+                .includes(String(reason).toLowerCase());
+            if (!isRateLimited || attempt === 2) {
+                return { response, data };
+            }
+
+            const retryAfter = Number(response.headers.get("Retry-After")) * 1000;
+            const backoff = 1100 * (2 ** attempt);
+            nextYouTubeRequestAt = Math.max(
+                nextYouTubeRequestAt,
+                Date.now() + (retryAfter > 0 ? Math.min(retryAfter, 30000) : backoff)
+            );
+        }
+
+        throw new Error("YouTube retry limit reached.");
+    });
+
+    youtubeRequestQueue = request.then(() => undefined, () => undefined);
     return request;
 }
 
@@ -202,27 +237,35 @@ async function handleYouTubeSearch(request, url, response) {
     }).toString();
 
     try {
-        const youtubeResponse = await fetch(youtubeUrl);
-        const data = await youtubeResponse.json();
+        const { response: youtubeResponse, data } = await fetchYouTube(youtubeUrl);
         if (!youtubeResponse.ok) {
             const reason = data.error?.errors?.[0]?.reason || data.error?.status || "unknown";
             const normalizedReason = String(reason).toLowerCase();
             console.error(`YouTube API returned HTTP ${youtubeResponse.status} (${reason}).`);
-
-            const errorMessage = normalizedReason === "quotaexceeded" || normalizedReason === "dailylimitexceeded"
-                ? "YouTube's daily search quota has been reached. Try again tomorrow."
-                : ["keyinvalid", "apikeyinvalid", "invalidkey", "invalid"].includes(normalizedReason)
-                    ? "YouTube rejected the server API key. Check YOUTUBE_API_KEY and its restrictions."
-                    : ["accessnotconfigured", "servicedisabled", "serviceusagedisabled"].includes(normalizedReason)
-                        ? "Enable YouTube Data API v3 for the Google Cloud project used by this key."
-                        : ["forbidden", "iprefererblocked", "refererblocked"].includes(normalizedReason)
-                            ? "Google blocked the backend request. Enable YouTube Data API v3 and check the key's API and application restrictions."
-                            : `YouTube API returned HTTP ${youtubeResponse.status} (${reason}). Check the backend logs and Google Cloud key configuration.`;
+            let errorMessage;
+            if (["quotaexceeded", "dailylimitexceeded"].includes(normalizedReason)) {
+                errorMessage = "YouTube's daily search quota has been reached. Try again tomorrow.";
+            } else if (["keyinvalid", "apikeyinvalid", "invalidkey", "invalid"].includes(normalizedReason)) {
+                errorMessage = "YouTube rejected the server API key. Check YOUTUBE_API_KEY and its restrictions.";
+            } else if (["accessnotconfigured", "servicedisabled", "serviceusagedisabled"].includes(normalizedReason)) {
+                errorMessage = "Enable YouTube Data API v3 for the Google Cloud project used by this key.";
+            } else if (["ratelimitexceeded", "userratelimitexceeded"].includes(normalizedReason)) {
+                errorMessage = "YouTube is still rate-limiting searches after automatic retries. Wait a minute before trying again.";
+            } else if (["forbidden", "iprefererblocked", "refererblocked"].includes(normalizedReason)) {
+                errorMessage = "Google blocked the backend request. Enable YouTube Data API v3 and check the key's API and application restrictions.";
+            } else {
+                errorMessage =
+                    `YouTube API returned HTTP ${youtubeResponse.status} (${reason}). Check the backend logs and Google Cloud key configuration.`;
+            }
+            const retryAfter = youtubeResponse.headers.get("Retry-After");
             sendJson(response, 502, {
                 error: errorMessage,
                 reason,
                 upstreamStatus: youtubeResponse.status
-            }, corsHeaders);
+            }, {
+                ...corsHeaders,
+                ...(retryAfter ? { "Retry-After": retryAfter } : {})
+            });
             return;
         }
 
