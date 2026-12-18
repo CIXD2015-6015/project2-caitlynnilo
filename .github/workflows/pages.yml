@@ -34,16 +34,14 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare Pages site
+        run: |
+          node -e 'const fs = require("node:fs"); const path = require("node:path"); const entries = ["index.html", "css", "fonts", "html", "js", "res"]; fs.mkdirSync("_site", { recursive: true }); for (const entry of entries) { if (!fs.existsSync(entry)) throw new Error(`Missing Pages input: ${entry}`); fs.cpSync(entry, path.join("_site", entry), { recursive: true }); }'
+
       - name: Upload site files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            ./index.html
-            ./css
-            ./fonts
-            ./html
-            ./js
-            ./res
+          path: ./_site
 
       - name: Deploy to GitHub Pages
         id: deployment
