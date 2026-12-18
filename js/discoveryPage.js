@@ -1,8 +1,11 @@
 import { getApiOrigin } from "./api.js";
 import { searchMusic } from "./musicBrainz.js";
+import { favoriteMusicStorageKey } from "./profileFavorites.js";
 import { discoveryStorageKey, discoveryTasteStorageKey } from "./discoveryStorage.js";
 
 const roundCount = 5;
+const maxYouTubeCandidatesPerRound = 8;
+const maxRecordingSearchBatchesPerRound = 4;
 const categories = {
     songs: { entity: "recording", label: "song" },
     artists: { entity: "artist", label: "artist" },
@@ -40,6 +43,27 @@ let recordingPool = [];
 const seenRecordingIds = new Set();
 const selectedSongs = [];
 
+function loadStoredObject(key, label) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "{}");
+        if (!value || typeof value !== "object" || Array.isArray(value)) {
+            throw new Error(`${label} have an unexpected format.`);
+        }
+        return value;
+    } catch (error) {
+        console.error(`Unable to load ${label}.`, error);
+        return {};
+    }
+}
+
+const favoriteMusic = loadStoredObject(favoriteMusicStorageKey, "favorite music");
+const previousDiscovery = loadStoredObject(discoveryTasteStorageKey, "discovery taste");
+const previousTaste = previousDiscovery.taste
+    && typeof previousDiscovery.taste === "object"
+    && !Array.isArray(previousDiscovery.taste)
+    ? previousDiscovery.taste
+    : {};
+
 function updateProgress() {
     progress.setAttribute("aria-valuenow", String(currentRound));
     for (const [index, segment] of progressSegments.entries()) {
@@ -57,53 +81,131 @@ function getArtistCredit(item) {
 
 function normalizeRecording(item) {
     const credits = item["artist-credit"] || [];
+    const release = item.releases?.[0];
     return {
         id: item.id,
         title: item.title,
         artist: getArtistCredit(item) || "Artist unknown",
         artistId: credits.find((credit) => credit.artist?.id)?.artist.id || "",
         year: (item["first-release-date"] || "").slice(0, 4),
-        release: item.releases?.[0]?.title || "",
+        release: release?.title || "",
+        releaseId: release?.id || "",
         tags: Array.isArray(item.tags)
             ? item.tags.map((tag) => tag.name).filter(Boolean)
             : []
     };
 }
 
-async function loadYouTubePreview(card, song) {
-    const preview = card.querySelector(".videoPreview");
+async function findYouTubeVideo(song) {
     const exactTitle = song.title.replace(/"/g, "");
     const params = new URLSearchParams({ query: `"${exactTitle}" ${song.artist}` });
 
-    try {
-        const response = await fetch(`${getApiOrigin()}/api/youtube/search?${params}`);
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.error || `YouTube search failed (${response.status}).`);
-        }
-        if (card.dataset.recordingId !== song.id) {
-            return;
-        }
-        const video = findMatchingYouTubeVideo(data.videos, song);
-        if (!video) {
-            preview.textContent = "No closely matching YouTube video was found.";
-            return;
-        }
-
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}`;
-        iframe.title = `YouTube preview: ${video.title} on ${video.channelTitle}`;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        iframe.allowFullscreen = true;
-        preview.replaceChildren(iframe);
-    } catch (error) {
-        if (card.dataset.recordingId !== song.id) {
-            return;
-        }
-        console.error(`Unable to load YouTube preview for ${song.title}.`, error);
-        preview.textContent = error.message || "YouTube preview could not be loaded.";
+    const response = await fetch(`${getApiOrigin()}/api/youtube/search?${params}`);
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || `YouTube search failed (${response.status}).`);
     }
+    return findMatchingYouTubeVideo(data.videos, song);
+}
+
+function escapeMusicBrainzTerm(value) {
+    return value.replace(/([+\-&|!(){}\[\]^"~*?:\\/])/g, "\\$1");
+}
+
+function buildRecordingSearchQuery() {
+    const letter = String.fromCharCode(97 + Math.floor(Math.random() * 26));
+    const queryParts = [`recording:${letter}*`];
+    const favoriteTerms = [
+        ["artist", favoriteMusic.artist?.name],
+        ["recording", favoriteMusic.recording?.name],
+        ["release", favoriteMusic.release?.name]
+    ];
+
+    for (const [field, value] of favoriteTerms) {
+        if (typeof value !== "string" || !value.trim()) {
+            continue;
+        }
+        const term = `${field}:"${escapeMusicBrainzTerm(value.trim())}"`;
+        const combinedQuery = [...queryParts, term].join(" OR ");
+        if (combinedQuery.length <= 100) {
+            queryParts.push(term);
+        }
+    }
+
+    return queryParts.join(" OR ");
+}
+
+function getRecordingPreferenceScore(item) {
+    const credits = item["artist-credit"] || [];
+    const artistIds = credits.map((credit) => credit.artist?.id).filter(Boolean);
+    const artistNames = credits.map((credit) => credit.name || credit.artist?.name || "");
+    const normalizedArtistNames = artistNames.map(normalizeYouTubeText);
+    const normalizedTitle = normalizeYouTubeText(item.title || "");
+    const releases = item.releases || [];
+    const normalizedReleaseNames = releases.map((release) => normalizeYouTubeText(release.title || ""));
+    const favoriteArtist = normalizeYouTubeText(favoriteMusic.artist?.name || "");
+    let score = 0;
+
+    if (favoriteMusic.recording?.id === item.id) {
+        score += 10;
+    } else if (favoriteMusic.recording?.name
+        && normalizedTitle === normalizeYouTubeText(favoriteMusic.recording.name)) {
+        score += 6;
+    }
+
+    if (favoriteMusic.artist?.id && artistIds.includes(favoriteMusic.artist.id)) {
+        score += 5;
+    } else if (favoriteArtist && normalizedArtistNames.some((name) => name.includes(favoriteArtist))) {
+        score += 4;
+    }
+
+    if (favoriteMusic.release?.id && releases.some((release) => release.id === favoriteMusic.release.id)) {
+        score += 5;
+    } else if (favoriteMusic.release?.name
+        && normalizedReleaseNames.some((name) =>
+            name === normalizeYouTubeText(favoriteMusic.release.name)
+        )) {
+        score += 4;
+    }
+
+    const preferredTags = new Set([
+        ...Object.keys(previousTaste.tags || {}),
+        ...Object.keys(previousTaste.instruments || {})
+    ].map(normalizeYouTubeText));
+    const matchingTags = (item.tags || [])
+        .filter((tag) => preferredTags.has(normalizeYouTubeText(tag.name || "")))
+        .length;
+    score += Math.min(matchingTags, 3);
+
+    const preferredArtists = Object.keys(previousTaste.artists || []).map(normalizeYouTubeText);
+    if (normalizedArtistNames.some((name) => preferredArtists.includes(name))) {
+        score += 2;
+    }
+
+    const releaseYear = (item["first-release-date"] || "").slice(0, 4);
+    if (releaseYear && Object.hasOwn(previousTaste.years || {}, releaseYear)) {
+        score += 1;
+    }
+
+    return score;
+}
+
+function chooseWeightedRecording(items) {
+    const weightedItems = items.map((item) => ({
+        item,
+        weight: 1 + Math.min(getRecordingPreferenceScore(item), 8)
+    }));
+    const totalWeight = weightedItems.reduce((total, entry) => total + entry.weight, 0);
+    let remainingWeight = Math.random() * totalWeight;
+
+    for (const entry of weightedItems) {
+        remainingWeight -= entry.weight;
+        if (remainingWeight < 0) {
+            return entry.item;
+        }
+    }
+
+    return weightedItems[weightedItems.length - 1]?.item || null;
 }
 
 function normalizeYouTubeText(value) {
@@ -168,44 +270,70 @@ function setChoiceCard(card, song) {
     const button = card.querySelector(".chooseSong");
     button.setAttribute("aria-label", `Choose ${song.title} by ${song.artist}`);
     button.disabled = false;
-    void loadYouTubePreview(card, song);
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(song.youtubeVideo.videoId)}`;
+    iframe.title = `YouTube preview: ${song.youtubeVideo.title} on ${song.youtubeVideo.channelTitle}`;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+    card.querySelector(".videoPreview").replaceChildren(iframe);
 }
 
-function samplePair(items) {
+function sampleRecording(items) {
     const available = [...new Map(items
         .filter((item) =>
             item.id && item.title && item["artist-credit"]?.length && !seenRecordingIds.has(item.id)
         )
         .map((item) => [item.id, item])).values()];
-    const pair = [];
-    while (available.length && pair.length < 2) {
-        const [item] = available.splice(Math.floor(Math.random() * available.length), 1);
-        pair.push(normalizeRecording(item));
-    }
-    return pair;
+    return chooseWeightedRecording(available);
 }
 
 async function getNextPair() {
-    let pair = samplePair(recordingPool);
+    const pair = [];
+    let checkedCandidates = 0;
+    let searchBatches = 0;
 
-    for (let attempt = 0; attempt < 4 && pair.length < 2; attempt += 1) {
-        const letter = String.fromCharCode(97 + Math.floor(Math.random() * 26));
-        try {
-            const results = await searchMusic("recording", `recording:${letter}*`, { limit: 100 });
-            recordingPool.push(...results);
-            pair = samplePair(recordingPool);
-        } catch (error) {
-            if (error.status !== 503 || attempt === 3) {
-                throw error;
+    while (pair.length < 2 && checkedCandidates < maxYouTubeCandidatesPerRound) {
+        let candidate = sampleRecording(recordingPool);
+        while (!candidate && searchBatches < maxRecordingSearchBatchesPerRound) {
+            const query = buildRecordingSearchQuery();
+            let results;
+            for (let attempt = 0; attempt < 4; attempt += 1) {
+                try {
+                    results = await searchMusic("recording", query, { limit: 100 });
+                    break;
+                } catch (error) {
+                    if (error.status !== 503 || attempt === 3) {
+                        throw error;
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)));
+                }
             }
-            await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)));
+            recordingPool.push(...results);
+            searchBatches += 1;
+            candidate = sampleRecording(recordingPool);
+        }
+
+        if (!candidate) {
+            break;
+        }
+
+        seenRecordingIds.add(candidate.id);
+        checkedCandidates += 1;
+        discoveryStatus.textContent =
+            `Checking YouTube matches for round ${currentRound + 1} of ${roundCount} (${checkedCandidates}/${maxYouTubeCandidatesPerRound})...`;
+        const song = normalizeRecording(candidate);
+        const youtubeVideo = await findYouTubeVideo(song);
+        if (youtubeVideo) {
+            pair.push({ ...song, youtubeVideo });
         }
     }
 
     if (pair.length !== 2) {
-        throw new Error("MusicBrainz did not return two new songs. Please try again.");
+        throw new Error(
+            `Couldn't find two songs with closely matching YouTube videos after checking ${checkedCandidates} songs. Please try this round again.`
+        );
     }
-    pair.forEach((song) => seenRecordingIds.add(song.id));
     return pair;
 }
 
@@ -238,6 +366,13 @@ async function loadRound() {
     } catch (error) {
         console.error("Unable to load discovery songs.", error);
         discoveryStatus.textContent = error.message || "Songs could not be loaded. Please try again.";
+        choiceCards.forEach((card) => {
+            card.dataset.recordingId = "";
+            card.querySelector(".videoPreview").textContent = "No matching preview is ready. Try again.";
+            card.querySelector(".songTitle").textContent = "Song unavailable";
+            card.querySelector(".songArtist").textContent = "";
+            card.querySelector(".songDetails").textContent = "";
+        });
         refreshButton.textContent = "try this round again";
         refreshButton.disabled = false;
     } finally {
@@ -285,11 +420,11 @@ function buildRecommendationQueries(taste) {
     const queries = [];
 
     if (topTag) {
-        const escapedTag = topTag.replace(/([+\-&|!(){}\[\]^"~*?:\\/])/g, "\\$1");
+        const escapedTag = escapeMusicBrainzTerm(topTag);
         queries.push(`tag:"${escapedTag}"`);
     }
     if (topArtist) {
-        const escapedArtist = topArtist.replace(/([+\-&|!(){}\[\]^"~*?:\\/])/g, "\\$1");
+        const escapedArtist = escapeMusicBrainzTerm(topArtist);
         queries.push(category.entity === "artist"
             ? `"${escapedArtist}"`
             : `artist:"${escapedArtist}"`);
