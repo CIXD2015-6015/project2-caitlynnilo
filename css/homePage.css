@@ -26,12 +26,13 @@
 }
 
 .discoveryCard {
+    position: relative;
     display: flex;
     aspect-ratio: 0.6;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    padding: 0.8rem 0.35rem 0.45rem;
+    justify-content: center;
+    padding: 0 0.35rem 0.45rem;
     border-radius: 9px;
     background: linear-gradient(110deg, var(--pink-300), var(--pink-200));
     color: var(--black-900);
@@ -54,48 +55,11 @@
 .discoveryIcon {
     display: block;
     width: 78%;
-    height: auto;
-    flex: 1;
+    height: 50%;
+    flex: 0 0 50%;
     min-height: 0;
     margin-top: 0.35rem;
-    overflow: visible;
-}
-
-.songIcon .noteHead,
-.songIcon .noteFlag {
-    fill: var(--black-900);
-}
-
-.songIcon .noteStem {
-    fill: none;
-    stroke: var(--black-900);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 5;
-}
-
-.artistIcon circle,
-.artistIcon path:not(.microphoneBand) {
-    fill: var(--black-900);
-}
-
-.artistIcon .microphoneBand {
-    fill: none;
-    stroke: var(--pink-200);
-    stroke-linecap: round;
-    stroke-width: 1.5;
-}
-
-.albumIcon > circle:first-child {
-    fill: var(--black-900);
-}
-
-.albumIcon .recordLabel {
-    fill: var(--pink-200);
-}
-
-.albumIcon .recordHole {
-    fill: var(--black-900);
+    object-fit: contain;
 }
 
 @media (max-width: 360px) {
